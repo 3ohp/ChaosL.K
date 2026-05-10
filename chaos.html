@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+
+<html lang="ar">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+
+    <meta http-equiv="Pragma" content="no-cache" />
+
+    <meta http-equiv="Expires" content="0" />
+
+    <title>Chat + Chaos</title>
+
+    <style>
+
+      * {
+
+        box-sizing: border-box;
+
+      }
+
+
+
+      html,
+
+      body {
+
+        margin: 0;
+
+        min-height: 100%;
+
+      }
+
+
+
+      body {
+
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+
+        background: radial-gradient(circle at top, #fafafa 0%, #dedede 70%);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        min-height: 100vh;
+
+        padding: 20px;
+
+        color: #111;
+
+      }
+
+
+
+      .chat-shell {
+
+        position: relative;
+
+        width: min(100%, 1000px);
+
+        max-width: 1000px;
+
+        height: calc(100vh - 40px);
+
+        max-height: 95vh;
+
+        background: linear-gradient(180deg, #f8f7f2 0%, #eceae2 100%);
+
+        border: 3px solid #000;
+
+        border-radius: 40px;
+
+        overflow: hidden;
+
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+
+      }
+
+
+
+      .grain {
+
+        position: absolute;
+
+        inset: 0;
+
+        pointer-events: none;
+
+        opacity: 0.03;
+
+        background-image: radial-gradient(circle, black 1px, transparent 1px);
+
+        background-size: 12px 12px;
+
+      }
+
+
+
+      .content {
+
+        position: relative;
+
+        z-index: 1;
+
+        height: 100%;
+
+        display: flex;
+
+        flex-direction: column;
+
+        padding: 32px 24px 108px;
+
+        gap: 20px;
+
+        min-height: 0;
+
+      }
+
+
+
+      .top-bar {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        position: relative;
+
+      }
+
+
+
+      .theme-toggle {
+
+        font-size: 2rem;
+
+        cursor: pointer;
+
+        user-select: none;
+
+        transition: transform 0.2s ease;
+
+      }
+
+
+
+      .theme-toggle:hover {
+
+        transform: scale(1.1);
+
+      }
+
+
+
+      .top-time {
+
+        position: static;
+
+        font-size: 1.45rem;
+
+        letter-spacing: 0.12em;
+
+        transform: rotate(-2deg);
+
+        color: #111;
+
+        margin: 0;
+
+      }
+
+
+
+      .status {
+
+        position: absolute;
+
+        top: 58px;
+
+        right: 20px;
+
+        font-size: 1rem;
+
+        color: #555;
+
+        transform: rotate(-2deg);
+
+      }
+
+
+
+      .messages {
+
+        flex: 1;
+
+        overflow-y: auto;
+
+        padding-right: 8px;
+
+        scroll-behavior: smooth;
+
+      }
+
+
+
+      .messages::-webkit-scrollbar {
+
+        width: 8px;
+
+      }
+
+
+
+      .messages::-webkit-scrollbar-track {
+
+        background: transparent;
+
+      }
+
+
+
+      .messages::-webkit-scrollbar-thumb {
+
+        background: rgba(0, 0, 0, 0.2);
+
+        border-radius: 4px;
+
+      }
+
+
+
+      .messages::-webkit-scrollbar-thumb:hover {
+
+        background: rgba(0, 0, 0, 0.3);
+
+      }
+
+
+
+      .message {
+
+        display: flex;
+
+        margin-bottom: 12px;
+
+        animation: fadeUp 0.3s ease;
+
+      }
+
+
+
+      .message.left {
+
+        justify-content: flex-start;
+
+      }
+
+
+
+      .message.right {
+
+        justify-content: flex-end;
+
+      }
+
+
+
+      .bubble {
+
+        position: relative;
+
+        max-width: 75%;
+
+        padding: 22px 26px;
+
+        font-size: 1.95rem;
+
+        line-height: 1.15;
+
+        color: #111;
+
+        background: #fff;
+
+        border: 3px solid #000;
+
+        border-radius: 40px 55px 45px 50px;
+
+        box-shadow: 3px 6px 0 rgba(0, 0, 0, 0.08);
+
+        transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+
+      }
+
+
+
+      .bubble:hover {
+
+        transform: translateY(-1px);
+
+        box-shadow: 4px 8px 0 rgba(0, 0, 0, 0.08);
+
+      }
+
+
+
+      .message.right .bubble {
+
+        background: #f5f6ff;
+
+      }
+
+
+
+
+
+
+
+      .underline {
+
+        position: relative;
+
+        display: inline-block;
+
+        margin-left: 0.25rem;
+
+      }
+
+
+
+      .underline::after {
+
+        content: '';
+
+        position: absolute;
+
+        left: 0;
+
+        right: 0;
+
+        bottom: -0.16rem;
+
+        border-bottom: 3px solid #000;
+
+        transform: rotate(-1deg);
+
+      }
+
+
+
+      .top-time {
+
+        font-size: 1.45rem;
+
+        letter-spacing: 0.12em;
+
+        transform: rotate(-2deg);
+
+        color: #111;
+
+        margin: 0;
+
+      }
+
+
+
+      .status {
+
+        position: absolute;
+
+        top: 58px;
+
+        right: 20px;
+
+        font-size: 1rem;
+
+        color: #555;
+
+        transform: rotate(-2deg);
+
+      }
+
+
+
+      .timestamp-shell {
+
+        display: none;
+
+      }
+
+
+
+      .bottom-bar {
+
+        position: absolute;
+
+        left: 0;
+
+        right: 0;
+
+        bottom: 0;
+
+        padding: 18px;
+
+        background: transparent;
+
+        z-index: 5;
+
+        pointer-events: auto;
+
+      }
+
+
+
+      .input-shell {
+
+        position: relative;
+
+        z-index: 4;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 12px;
+
+        padding: 18px 20px;
+
+        border: 3px solid #000;
+
+        border-radius: 35px;
+
+        background: rgba(255, 255, 255, 0.95);
+
+        box-shadow: 0 12px 18px rgba(0, 0, 0, 0.08);
+
+      }
+
+
+
+      .file-input {
+
+        display: none;
+
+      }
+
+
+
+      .file-button {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        border: 3px solid #000;
+
+        width: 64px;
+
+        height: 64px;
+
+        border-radius: 50%;
+
+        background: #000;
+
+        color: #fff;
+
+        font-size: 1.5rem;
+
+        cursor: pointer;
+
+        user-select: none;
+
+        transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+
+      }
+
+
+
+      .file-button:hover {
+
+        background: #222;
+
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.12);
+
+      }
+
+
+
+      .file-button:active {
+
+        transform: scale(0.95);
+
+      }
+
+
+
+      .input-shell::before {
+
+        content: '';
+
+        position: absolute;
+
+        inset: 0;
+
+        border-radius: inherit;
+
+        pointer-events: none;
+
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+
+      }
+
+
+
+      .input-shell input {
+
+        flex: 1;
+
+        min-width: 0;
+
+        border: none;
+
+        outline: none;
+
+        background: transparent;
+
+        font-size: 1.7rem;
+
+        color: #111;
+
+        font-family: inherit;
+
+        cursor: text;
+
+        z-index: 1;
+
+      }
+
+
+
+      .input-shell input:focus {
+
+        outline: none;
+
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+
+      }
+
+
+
+      .input-shell input::placeholder {
+
+        color: rgba(0, 0, 0, 0.35);
+
+      }
+
+
+
+      .send-button,
+
+      .icon-button {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        border: 3px solid #000;
+
+        width: 64px;
+
+        height: 64px;
+
+        border-radius: 50%;
+
+        background: #000;
+
+        color: #fff;
+
+        font-size: 2rem;
+
+        cursor: pointer;
+
+        user-select: none;
+
+        transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+
+      }
+
+
+
+      .send-button:hover {
+
+        background: #222;
+
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.12);
+
+      }
+
+
+
+      .send-button:active {
+
+        transform: scale(0.95);
+
+      }
+
+
+
+      .doodle {
+
+        position: absolute;
+
+        background: #000;
+
+        opacity: 0.6;
+
+        height: 3px;
+
+        border-radius: 999px;
+
+      }
+
+
+
+      .doodle1 {
+
+        width: 48px;
+
+        top: 28px;
+
+        right: 28px;
+
+        transform: rotate(17deg);
+
+      }
+
+
+
+      .doodle2 {
+
+        width: 20px;
+
+        top: 44px;
+
+        right: 44px;
+
+        transform: rotate(-20deg);
+
+      }
+
+
+
+      .doodle3 {
+
+        width: 34px;
+
+        bottom: 170px;
+
+        left: 24px;
+
+        transform: rotate(10deg);
+
+        opacity: 0.4;
+
+      }
+
+
+
+      .doodle4 {
+
+        width: 18px;
+
+        bottom: 120px;
+
+        left: 110px;
+
+        transform: rotate(-8deg);
+
+        opacity: 0.3;
+
+      }
+
+
+
+      @keyframes fadeUp {
+
+        to {
+
+          opacity: 1;
+
+          transform: translateY(0);
+
+        }
+
+      }
+
+
+
+      @keyframes popIn {
+
+        0% {
+
+          transform: scale(0.95);
+
+        }
+
+        100% {
+
+          transform: scale(1);
+
+        }
+
+      }
+
+
+
+      body.dark-theme {
+
+        background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 50%, #0f0f0f 100%);
+
+        color: #f0f0f0;
+
+      }
+
+
+
+      body.dark-theme .chat-shell {
+
+        background: linear-gradient(180deg, #2d2d2d 0%, #1f1f1f 100%);
+
+        border-color: #555;
+
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+
+      }
+
+
+
+      body.dark-theme .bubble {
+
+        background: #3a3a3a;
+
+        border-color: #666;
+
+        color: #f0f0f0;
+
+        box-shadow: 3px 6px 0 rgba(0, 0, 0, 0.3);
+
+      }
+
+
+
+      body.dark-theme .message.right .bubble {
+
+        background: #2d4a7a;
+
+        border-color: #5577cc;
+
+      }
+
+
+
+      body.dark-theme .input-shell {
+
+        background: rgba(40, 40, 40, 0.95);
+
+        border-color: #666;
+
+        box-shadow: 0 12px 18px rgba(0, 0, 0, 0.3);
+
+      }
+
+
+
+      body.dark-theme .input-shell input {
+
+        color: #f0f0f0;
+
+      }
+
+
+
+      body.dark-theme .input-shell input::placeholder {
+
+        color: rgba(240, 240, 240, 0.5);
+
+      }
+
+
+
+      body.dark-theme .send-button,
+
+      body.dark-theme .file-button {
+
+        background: #666;
+
+        border-color: #888;
+
+      }
+
+
+
+      body.dark-theme .send-button:hover,
+
+      body.dark-theme .file-button:hover {
+
+        background: #777;
+
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4);
+
+      }
+
+
+
+      body.dark-theme .top-time,
+
+      body.dark-theme .status {
+
+        color: #ccc;
+
+      }
+
+
+
+      body.dark-theme .messages::-webkit-scrollbar-thumb {
+
+        background: rgba(255, 255, 255, 0.3);
+
+      }
+
+
+
+      body.dark-theme .grain {
+
+        opacity: 0.05;
+
+      }
+
+
+
+      @media (max-width: 768px) {
+
+        body {
+
+          padding: 10px;
+
+        }
+
+
+
+        .chat-shell {
+
+          width: min(100%, 100vw);
+
+          height: calc(100vh - 20px);
+
+          max-width: 100%;
+
+          border-radius: 24px;
+
+          border-width: 2px;
+
+        }
+
+
+
+        .content {
+
+          padding: 20px 12px 100px;
+
+          gap: 12px;
+
+        }
+
+
+
+        .bubble {
+
+          font-size: 1.4rem;
+
+          padding: 14px 16px;
+
+          max-width: 85%;
+
+          border-width: 2px;
+
+          border-radius: 30px 40px 35px 38px;
+
+        }
+
+
+
+        .top-time {
+
+          font-size: 1.2rem;
+
+        }
+
+
+
+        .top-bar {
+
+          margin-bottom: 8px;
+
+        }
+
+
+
+        .theme-toggle {
+
+          font-size: 1.6rem;
+
+        }
+
+
+
+        .status {
+
+          font-size: 0.85rem;
+
+          top: 50px;
+
+        }
+
+
+
+        .input-shell {
+
+          padding: 12px 12px;
+
+          gap: 8px;
+
+          border-radius: 28px;
+
+          border-width: 2px;
+
+        }
+
+
+
+        .input-shell input {
+
+          font-size: 1.3rem;
+
+        }
+
+
+
+        .send-button,
+
+        .file-button {
+
+          width: 52px;
+
+          height: 52px;
+
+          font-size: 1.6rem;
+
+          border-width: 2px;
+
+        }
+
+      }
+
+
+
+      @media (max-width: 480px) {
+
+        body {
+
+          padding: 8px;
+
+        }
+
+
+
+        .chat-shell {
+
+          width: 100%;
+
+          height: calc(100vh - 16px);
+
+          border-radius: 20px;
+
+          border-width: 2px;
+
+        }
+
+
+
+        .content {
+
+          padding: 16px 10px 90px;
+
+          gap: 10px;
+
+        }
+
+
+
+        .bubble {
+
+          font-size: 1.1rem;
+
+          padding: 12px 14px;
+
+          max-width: 90%;
+
+          border-width: 2px;
+
+          border-radius: 24px 32px 28px 30px;
+
+        }
+
+
+
+        .top-time {
+
+          font-size: 1rem;
+
+          letter-spacing: 0.08em;
+
+        }
+
+
+
+        .top-bar {
+
+          margin-bottom: 6px;
+
+        }
+
+
+
+        .theme-toggle {
+
+          font-size: 1.4rem;
+
+        }
+
+
+
+        .status {
+
+          font-size: 0.75rem;
+
+          top: 48px;
+
+          right: 16px;
+
+        }
+
+
+
+        .input-shell {
+
+          padding: 10px 10px;
+
+          gap: 6px;
+
+          border-radius: 24px;
+
+          border-width: 2px;
+
+        }
+
+
+
+        .input-shell input {
+
+          font-size: 1rem;
+
+        }
+
+
+
+        .send-button,
+
+        .file-button {
+
+          width: 48px;
+
+          height: 48px;
+
+          font-size: 1.3rem;
+
+          border-width: 2px;
+
+        }
+
+      }
+
+
+
+      /* Desktop specific styles */
+
+      @media (min-width: 769px) {
+
+        .chat-shell {
+
+          width: 1000px;
+
+          height: calc(100vh - 40px);
+
+        }
+
+
+
+        .bubble {
+
+          max-width: 70%;
+
+          font-size: 1.95rem;
+
+          padding: 22px 26px;
+
+          border-width: 3px;
+
+        }
+
+
+
+        .send-button,
+
+        .file-button {
+
+          width: 64px;
+
+          height: 64px;
+
+          font-size: 2rem;
+
+          border-width: 3px;
+
+        }
+
+      }
+
+    </style>
+
+  </head>
+
+  <body>
+
+    <div class="chat-shell">
+
+      <div class="grain"></div>
+
+      <div class="content">
+
+        <div class="top-bar">
+
+          <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</div>
+
+          <div class="top-time" id="currentTime"></div>
+
+        </div>
+
+        <div class="status" id="connectionStatus">جاري الاتصال...</div>
+
+        <div class="messages" id="messages"></div>
+
+      </div>
+
+
+
+      <div class="bottom-bar">
+
+        <div class="input-shell">
+
+          <input
+
+            id="chatInput"
+
+            type="text"
+
+            placeholder="اكتب هنا"
+
+            autocomplete="off"
+
+            autofocus
+
+          />
+
+          <input type="file" id="fileInput" class="file-input" accept="image/*,video/*" />
+
+          <button id="fileButton" class="file-button" onclick="event.preventDefault(); document.getElementById('fileInput').click();">📎</button>
+
+          <button id="sendButton" class="send-button" type="button" onclick="sendMessage()">→</button>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="doodle doodle1"></div>
+
+      <div class="doodle doodle2"></div>
+
+      <div class="doodle doodle3"></div>
+
+      <div class="doodle doodle4"></div>
+
+    </div>
+
+
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+
+      const messagesEl = document.getElementById('messages');
+
+      const chatInput = document.getElementById('chatInput');
+
+      const messageInput = chatInput;
+
+      const sendButton = document.getElementById('sendButton');
+
+      const fileInput = document.getElementById('fileInput');
+
+      const fileButton = document.getElementById('fileButton');
+
+      const themeToggle = document.getElementById('themeToggle');
+
+      const statusEl = document.getElementById('connectionStatus');
+
+      const body = document.body;
+
+     
+
+      let socket;
+
+     
+
+      function initializeSocket() {
+
+        if (typeof io !== 'undefined') {
+
+          socket = io({
+
+            reconnection: true,
+
+            reconnectionDelay: 1000,
+
+            reconnectionDelayMax: 5000,
+
+            reconnectionAttempts: 5,
+
+            transports: ['websocket', 'polling']
+
+          });
+
+        } else {
+
+          socket = createOfflineSocket();
+
+        }
+
+      }
+
+     
+
+      const clientId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+
+
+      let isDarkTheme = false;
+
+
+
+      function createOfflineSocket() {
+
+        return {
+
+          connected: false,
+
+          emit() {},
+
+          on() {},
+
+          disconnect() {},
+
+        };
+
+      }
+
+
+
+      function isOffline() {
+
+        return !socket || !socket.connected;
+
+      }
+
+
+
+      function formatCurrentTime() {
+
+        const now = new Date();
+
+        let hours = now.getHours();
+
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+
+        const period = hours >= 12 ? 'PM' : 'AM';
+
+        hours = hours % 12 || 12;
+
+        return `${hours}:${minutes} ${period}`;
+
+      }
+
+
+
+      function updateCurrentTime() {
+
+        document.getElementById('currentTime').textContent = formatCurrentTime();
+
+      }
+
+
+
+      function createMessageElement(content, side, isSystem = false) {
+
+        const wrapper = document.createElement('div');
+
+        wrapper.className = `message ${side}`;
+
+        wrapper.style.animationDelay = '0s';
+
+
+
+        const bubble = document.createElement('div');
+
+        bubble.className = 'bubble new';
+
+
+
+        if (typeof content === 'string') {
+
+          bubble.textContent = content;
+
+        } else if (content.type === 'image') {
+
+          if (content.text) {
+
+            bubble.textContent = content.text;
+
+            bubble.appendChild(document.createElement('br'));
+
+          }
+
+          const img = document.createElement('img');
+
+          img.src = content.url;
+
+          img.style.maxWidth = '100%';
+
+          img.style.height = 'auto';
+
+          img.style.borderRadius = '8px';
+
+          img.style.marginTop = '8px';
+
+          img.style.display = 'block';
+
+          bubble.appendChild(img);
+
+        } else if (content.type === 'video') {
+
+          if (content.text) {
+
+            bubble.textContent = content.text;
+
+            bubble.appendChild(document.createElement('br'));
+
+          }
+
+          const video = document.createElement('video');
+
+          video.src = content.url;
+
+          video.controls = true;
+
+          video.style.maxWidth = '100%';
+
+          video.style.height = 'auto';
+
+          video.style.borderRadius = '8px';
+
+          video.style.marginTop = '8px';
+
+          video.style.display = 'block';
+
+          bubble.appendChild(video);
+
+        }
+
+
+
+        if (isSystem) {
+
+          bubble.style.background = isDarkTheme ? '#2a2a2a' : '#fafafa';
+
+          bubble.style.borderColor = '#999';
+
+          bubble.style.color = '#555';
+
+        }
+
+
+
+        wrapper.appendChild(bubble);
+
+        return wrapper;
+
+      }
+
+
+
+      function addMessage(content, side = 'left', delay = 0, isSystem = false) {
+
+        const node = createMessageElement(content, side, isSystem);
+
+        node.style.animationDelay = `${delay}s`;
+
+        messagesEl.appendChild(node);
+
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+
+
+        setTimeout(() => {
+
+          node.querySelector('.bubble')?.classList.remove('new');
+
+        }, 250 + delay * 1000);
+
+      }
+
+
+
+      function appendMessage(content, side = 'left') {
+
+        addMessage(content, side);
+
+      }
+
+
+
+      function sendMessage() {
+
+        console.log('Sending message');
+
+        const text = messageInput.value.trim();
+
+        const file = fileInput.files[0];
+
+
+
+        if (!text && !file) return;
+
+
+
+        if (file) {
+
+          const isImage = file.type.startsWith('image/');
+
+          const isVideo = file.type.startsWith('video/');
+
+          if (!isImage && !isVideo) {
+
+            alert('يمكنك إرسال الصور والفيديو فقط.');
+
+            fileInput.value = '';
+
+            return;
+
+          }
+
+
+
+          if (!socket || !socket.connected) {
+
+            const fileUrl = URL.createObjectURL(file);
+
+            const content = { type: isImage ? 'image' : 'video', url: fileUrl, text: text, local: true };
+
+            addMessage(content, 'right');
+
+            messageInput.value = '';
+
+            fileInput.value = '';
+
+            return;
+
+          }
+
+
+
+          const formData = new FormData();
+
+          formData.append('file', file);
+
+
+
+          fetch('/upload', {
+
+            method: 'POST',
+
+            body: formData
+
+          })
+
+          .then(response => response.json())
+
+          .then(data => {
+
+            if (data.error) {
+
+              alert(data.error);
+
+              return;
+
+            }
+
+            const content = { type: data.type, url: data.url, text: text };
+
+            addMessage(content, 'right');
+
+            socket.emit('file message', { content, senderId: clientId });
+
+            messageInput.value = '';
+
+            fileInput.value = '';
+
+          })
+
+          .catch(error => {
+
+            console.error('Upload error:', error);
+
+            alert('فشل في رفع الملف');
+
+          });
+
+        } else {
+
+          addMessage(text, 'right');
+
+          socket.emit('chat message', { text, senderId: clientId });
+
+          messageInput.value = '';
+
+        }
+
+      }
+
+
+
+      function toggleTheme() {
+
+        console.log('Toggling theme');
+
+        isDarkTheme = !isDarkTheme;
+
+        body.classList.toggle('dark-theme', isDarkTheme);
+
+        themeToggle.textContent = isDarkTheme ? '☀️' : '🌙';
+
+        localStorage.setItem('darkTheme', isDarkTheme);
+
+        console.log('Theme toggled to:', isDarkTheme);
+
+      }
+
+      window.toggleTheme = toggleTheme;
+
+
+
+      function updateStatus(text) {
+
+        statusEl.textContent = text;
+
+        console.log('Status:', text);
+
+      }
+
+      window.updateStatus = updateStatus;
+
+
+
+      // Load theme from localStorage
+
+      if (!localStorage.getItem('darkTheme')) {
+
+        localStorage.setItem('darkTheme', 'false');
+
+      }
+
+      isDarkTheme = localStorage.getItem('darkTheme') === 'true';
+
+      body.classList.toggle('dark-theme', isDarkTheme);
+
+      themeToggle.textContent = isDarkTheme ? '☀️' : '🌙';
+
+
+
+      function connectSocket() {
+
+        if (typeof io === 'undefined' || !socket || socket.connected === false) {
+
+          console.log('Socket.io not available, initializing offline mode');
+
+          updateStatus('جاري الاتصال...');
+
+          addMessage('جاري الاتصال بالخادم...', 'left', 0, true);
+
+         
+
+          // Try to connect after a short delay
+
+          setTimeout(() => {
+
+            if (!socket || !socket.connected) {
+
+              updateStatus('وضع محلي - offline');
+
+              addMessage('الشات يعمل محلياً دون اتصال بالخادم.', 'left', 0, true);
+
+            }
+
+          }, 3000);
+
+        }
+
+
+
+        if (socket) {
+
+          socket.on('connect', () => {
+
+            console.log('Socket connected:', socket.id);
+
+            updateStatus('متصل ✓');
+
+            addMessage('أنت الآن متصل. اعطي خويك الرابط.', 'left', 0, true);
+
+          });
+
+
+
+          socket.on('disconnect', () => {
+
+            console.log('Socket disconnected');
+
+            updateStatus('قطع الاتصال');
+
+            addMessage('تم فقد الاتصال بالخادم. جاري إعادة المحاولة...', 'left', 0, true);
+
+          });
+
+
+
+          socket.on('connect_error', (error) => {
+
+            console.error('Connection error:', error);
+
+            updateStatus('خطأ في الاتصال');
+
+            addMessage('خطأ: ' + error.message, 'left', 0, true);
+
+          });
+
+
+
+          socket.on('reconnect_attempt', () => {
+
+            console.log('Attempting to reconnect...');
+
+            updateStatus('إعادة محاولة...');
+
+          });
+
+
+
+          socket.on('chat message', (payload) => {
+
+            if (payload.senderId === clientId) return;
+
+            addMessage(payload.text, 'left');
+
+          });
+
+
+
+          socket.on('file message', (payload) => {
+
+            if (payload.senderId === clientId) return;
+
+            addMessage(payload.content, 'left');
+
+          });
+
+        }
+
+
+
+        sendButton.addEventListener('click', () => sendMessage());
+
+        chatInput.addEventListener('keydown', (event) => {
+
+          if (event.key === 'Enter') {
+
+            event.preventDefault();
+
+            sendMessage();
+
+          }
+
+        });
+
+
+
+        fileButton.addEventListener('click', (event) => {
+
+          event.preventDefault();
+
+          fileInput.click();
+
+        });
+
+        fileInput.addEventListener('change', () => {
+
+          if (fileInput.files[0]) {
+
+            sendMessage();
+
+          }
+
+        });
+
+        
+
+      }
+
+      window.sendMessage = sendMessage;
+
+
+
+      
+
+      initializeSocket();
+
+      updateCurrentTime();
+
+      setInterval(updateCurrentTime, 30000);
+
+      connectSocket();
+
+      chatInput.focus();
+
+    </script>
+
+  </body>
+
+</html>
